@@ -78,6 +78,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 		public function add_cancel_request_params( $params, $order ) {
 			$params[ $this->get_master_id() ] = array (
 				'partner_id' => pafw_get( $this->settings, 'partner_id' ),
+				'chain_id'   => pafw_get( $this->settings, 'chain_id' ),
 			);
 
 			return $params;
@@ -100,6 +101,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 				'npay'    => array (
 					'payment_id'     => $_REQUEST['paymentId'],
 					'partner_id'     => pafw_get( $this->settings, 'partner_id' ),
+					'chain_id'       => pafw_get( $this->settings, 'chain_id' ),
 					'transaction_id' => $order->get_transaction_id()
 				)
 			);
@@ -118,6 +120,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 					$params = array (
 						'npay' => array (
 							'partner_id'     => pafw_get( $this->settings, 'partner_id' ),
+							'chain_id'       => pafw_get( $this->settings, 'chain_id' ),
 							'transaction_id' => $order->get_transaction_id()
 						)
 					);
@@ -144,6 +147,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 					$params = array (
 						'npay' => array (
 							'partner_id'     => pafw_get( $this->settings, 'partner_id' ),
+							'chain_id'       => pafw_get( $this->settings, 'chain_id' ),
 							'transaction_id' => $order->get_transaction_id()
 						)
 					);

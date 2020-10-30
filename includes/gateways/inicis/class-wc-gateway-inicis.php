@@ -35,6 +35,10 @@ class WC_Gateway_Inicis extends PAFW_Payment_Gateway {
 		return pafw_get( $this->settings, 'merchant_id' );
 	}
 	public function get_merchant_key() {
+		if ( 0 === strpos( $this->get_merchant_id(), 'CIG' ) || 0 === strpos( $this->get_merchant_id(), 'CIS' ) ) {
+			return '';
+		}
+
 		return pafw_get( $this->settings, 'signkey' );
 	}
 	public function add_register_order_request_params( $params, $order ) {

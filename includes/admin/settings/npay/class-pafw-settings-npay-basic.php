@@ -53,7 +53,7 @@ if ( ! class_exists( 'PAFW_Settings_NPay_Basic' ) ) {
 							'className' => 'fluid',
 							'type'      => 'Text',
 							'default'   => '',
-							'desc2'     => __( '<div class="desc2">NPay 가입 후 전달받으신 파트너 아이디를 입력해주세요.</div>', 'pgall-for-woocommerce' ),
+							'desc2'     => __( '<div class="desc2">네이버페이 가입 후 전달받으신 파트너 아이디를 입력해주세요.</div>', 'pgall-for-woocommerce' ),
 						),
 						array (
 							'id'        => 'client_id',
@@ -61,7 +61,7 @@ if ( ! class_exists( 'PAFW_Settings_NPay_Basic' ) ) {
 							'className' => 'fluid',
 							'type'      => 'Text',
 							'default'   => '',
-							'desc2'     => __( '<div class="desc2">NPay 가입 후 전달받으신 clientId를 입력해주세요.</div>', 'pgall-for-woocommerce' ),
+							'desc2'     => __( '<div class="desc2">네이버페이 가입 후 전달받으신 clientId를 입력해주세요.</div>', 'pgall-for-woocommerce' ),
 						),
 						array (
 							'id'        => 'client_secret',
@@ -69,7 +69,7 @@ if ( ! class_exists( 'PAFW_Settings_NPay_Basic' ) ) {
 							'className' => 'fluid',
 							'type'      => 'Text',
 							'default'   => '',
-							'desc2'     => __( '<div class="desc2">NPay 가입 후 전달받으신 clientSecret을 입력해주세요.</div>', 'pgall-for-woocommerce' ),
+							'desc2'     => __( '<div class="desc2">네이버페이 가입 후 전달받으신 clientSecret을 입력해주세요.</div>', 'pgall-for-woocommerce' ),
 						),
 						array (
 							'id'        => 'chain_id',
@@ -77,28 +77,8 @@ if ( ! class_exists( 'PAFW_Settings_NPay_Basic' ) ) {
 							'className' => 'fluid',
 							'type'      => 'Text',
 							'default'   => '',
-							'desc2'     => __( '<div class="desc2">NPay에서 그룹형으로 발급한 경우, 전달 받은 chainId값을 설정합니다.</div>', 'pgall-for-woocommerce' ),
+							'desc2'     => __( '<div class="desc2">네이버페이에서 그룹형으로 발급한 경우, 전달 받은 chainId값을 설정합니다.</div>', 'pgall-for-woocommerce' ),
 						),
-						array (
-							'id'        => 'management_batch_key',
-							'title'     => '빌키 관리',
-							'className' => '',
-							'type'      => 'Select',
-							'default'   => 'subscription',
-							'options'   => array (
-								'subscription' => '정기결제권',
-								'user'         => '사용자'
-							)
-						),
-						array (
-							"id"        => "user_can_delete_batch_key",
-							"title"     => __( "결제수단 삭제 허용", "pgall-for-woocommerce" ),
-							'showIf'      => array ( 'management_batch_key' => 'user' ),
-							"className" => "",
-							"type"      => "Toggle",
-							"default"   => "no",
-							"desc"      => __( '<div class="desc2">고객은 "내계정 - 결제수단 관리 페이지"에서 자신이 등록한 결제수단을 삭제할 수 있습니다.</div>', 'pgall-for-woocommerce' )
-						)
 					)
 				),
 				array (

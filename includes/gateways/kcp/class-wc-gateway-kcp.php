@@ -12,6 +12,12 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 			'T0000',
 			'T0007'
 		);
+		const TX_VACC_DEPOSIT = 'TX00';
+		const TX_ESCROW_CONFIRM = 'TX02';
+		const TX_ESCROW_DELIVERY = 'TX03';
+		const TX_ESCROW_WITHHOLD_SETTLEMENT = 'TX04';
+		const TX_ESCROW_CANCEL_IMMEDIATELY = 'TX05';
+		const TX_ESCROW_CANCEL = 'TX06';
 
 		public function __construct() {
 			$this->master_id = 'kcp';

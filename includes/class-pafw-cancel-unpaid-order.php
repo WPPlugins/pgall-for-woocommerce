@@ -74,7 +74,7 @@ if ( ! class_exists( 'PAFW_Cancel_Unpaid_Order' ) ) :
 			return $unpaid_orders;
 		}
 		static function restore_stock( $order ) {
-			if ( 'yes' == get_option( 'woocommerce_manage_stock' ) ) {
+			if ( 'yes' == get_option( 'pafw-restore-stock-when-cancel-unpaid-order', 'no' ) && 'yes' == get_option( 'woocommerce_manage_stock' ) ) {
 
 				foreach ( $order->get_items() as $item ) {
 

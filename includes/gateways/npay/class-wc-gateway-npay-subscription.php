@@ -17,8 +17,8 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 				parent::__construct();
 
 				if ( empty( $this->settings['title'] ) ) {
-					$this->title       = __( '네이버페이 반복결제', 'pgall-for-woocommerce' );
-					$this->description = __( '네이버페이 반복결제로 결제합니다.', 'pgall-for-woocommerce' );
+					$this->title       = __( '네이버페이 정기/반복결제', 'pgall-for-woocommerce' );
+					$this->description = __( '네이버페이 정기/반복결제로 결제합니다.', 'pgall-for-woocommerce' );
 				} else {
 					$this->title       = $this->settings['title'];
 					$this->description = $this->settings['description'];
@@ -61,6 +61,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 			public function add_bill_key_request_params( $params, $order ) {
 				$params['npay'] = array (
 					'partner_id'      => pafw_get( $this->settings, 'partner_id' ),
+					'chain_id'        => pafw_get( $this->settings, 'chain_id' ),
 					'reserve_id'      => $_REQUEST['reserveId'],
 					'temp_receipt_id' => $_REQUEST['tempReceiptId']
 				);
@@ -70,6 +71,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 			public function add_subscription_payment_request_params( $params, $order ) {
 				$params['npay'] = array (
 					'partner_id'  => pafw_get( $this->settings, 'partner_id' ),
+					'chain_id'    => pafw_get( $this->settings, 'chain_id' ),
 					'mall_type'   => pafw_get( $this->settings, 'mall_type', 'normal' ),
 					'confirm_day' => pafw_get( $this->settings, 'confirm_day', '0' ),
 				);
@@ -79,6 +81,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 			public function add_cancel_bill_key_request_params( $params, $order ) {
 				$params['npay'] = array (
 					'partner_id' => pafw_get( $this->settings, 'partner_id' ),
+					'chain_id'   => pafw_get( $this->settings, 'chain_id' ),
 				);
 
 				return $params;
@@ -86,6 +89,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 			public function add_subscription_register_form_params( $params, $order ) {
 				$params['npay'] = array (
 					'partner_id'          => pafw_get( $this->settings, 'partner_id' ),
+					'chain_id'            => pafw_get( $this->settings, 'chain_id' ),
 					'target_recurrent_id' => $this->get_bill_key( $order ),
 					'product_code'        => $this->get_product_code( $order ),
 					'mall_type'           => pafw_get( $this->settings, 'mall_type', 'normal' ),
@@ -97,6 +101,7 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 			public function add_subscription_register_complete_params( $params, $order ) {
 				$params['npay'] = array (
 					'partner_id'      => pafw_get( $this->settings, 'partner_id' ),
+					'chain_id'        => pafw_get( $this->settings, 'chain_id' ),
 					'reserve_id'      => $_REQUEST['reserveId'],
 					'temp_receipt_id' => $_REQUEST['tempReceiptId']
 				);

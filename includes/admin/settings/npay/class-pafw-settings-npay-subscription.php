@@ -11,14 +11,14 @@ if ( ! class_exists( 'PAFW_Settings_NPay_Subscription' ) ) {
 			return array (
 				array (
 					'type'     => 'Section',
-					'title'    => '네이버페이 반복결제 설정',
+					'title'    => '네이버페이 정기/반복결제 설정',
 					'elements' => array (
 						array (
 							'id'        => 'npay_subscription_title',
 							'title'     => '결제수단 이름',
 							'className' => 'fluid',
 							'type'      => 'Text',
-							'default'   => '네이버페이 반복결제',
+							'default'   => '네이버페이 정기/반복결제',
 							'tooltip'   => array (
 								'title' => array (
 									'content' => __( '결제 페이지에서 구매자들이 결제 진행 시 선택하는 결제수단명 입니다.', 'pgall-for-woocommerce' )

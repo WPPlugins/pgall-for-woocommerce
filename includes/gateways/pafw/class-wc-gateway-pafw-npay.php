@@ -13,11 +13,11 @@ if ( ! class_exists( 'WC_Gateway_PAFW_NPay' ) ) {
 			$this->id = 'mshop_npay';
 
 			$this->init_settings();
-			$this->method_title = __( 'NPay', 'pgall-for-woocommerce' );
+			$this->method_title = __( 네이버페이, 'pgall-for-woocommerce' );
 
-			$this->title              = __( 'NPay', 'pgall-for-woocommerce' );
-			$this->method_title       = __( 'NPay', 'pgall-for-woocommerce' );
-			$this->method_description = '<div style="font-size: 0.9em;">NPay 결제서비스를 이용합니다</div>';
+			$this->title              = __( 네이버페이, 'pgall-for-woocommerce' );
+			$this->method_title       = __( 네이버페이, 'pgall-for-woocommerce' );
+			$this->method_description = '<div style="font-size: 0.9em;">네이버페이 결제서비스를 이용합니다</div>';
 
 			parent::__construct();
 
@@ -25,7 +25,7 @@ if ( ! class_exists( 'WC_Gateway_PAFW_NPay' ) ) {
 		public static function get_supported_payment_methods() {
 			return array (
 				'npay_easypay'      => '네이버페이 간편결제',
-				'npay_subscription' => '네이버페이 반복결제',
+				'npay_subscription' => '네이버페이 정기/반복결제',
 			);
 		}
 		public function admin_options() {

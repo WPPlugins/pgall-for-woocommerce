@@ -25,6 +25,8 @@ if ( ! class_exists( 'WC_Gateway_Kcp_VBank' ) ) :
 			}
 			$this->supports[] = 'pafw-cash-receipt';
 			$this->supports[] = 'pafw-vbank';
+
+			add_action( 'pafw_' . $this->id . '_common_return', array ( $this, 'wc_api_vbank_noti' ) );
 		}
 
 		public function get_vbank_list() {

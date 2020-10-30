@@ -4,7 +4,7 @@ Donate link: http://www.codemshop.com/
 Tags: 워드프레스 결제, 우커머스 결제, 정기결제, 이니시스, 카카오페이
 Requires at least: 4.6.0
 Tested up to: 5.4.2
-Stable tag: 2.1.15
+Stable tag: 2.1.20
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,23 @@ PGALL 결제 플러그인 하나로 다양한 결제 대행사의 PG 를 이용�
 Not yet.
 
 == Changelog ==
+
+= 2.1.20 =
+[공통] 결제 후 리다이렉션 처리 시 Header 설정
+
+= 2.1.19 =
+[KCP] KCP 가상계좌 입금통보 URL 변경
+
+= 2.1.18 =
+[공통] 심플페이 결제창의 z-index 설정을 위한 클래스 추가
+
+= 2.1.17 =
+[이니시스] 상점아이디 설정화면에 신규 MID에 대한 안내 추가
+[이니시스] 신규 MID 사용시 통합 웹표준 사인키 적용
+
+= 2.1.16 =
+[공통] 무통장입금 재고관리 기능 사용 시 재고 복원 기능 사용 여부 설정 기능
+[공통] 심플페이 버그 수정
 
 = 2.1.15 =
 [토스페이먼츠] LG유플러스 결제수단명을 토스페이먼츠로 변경

@@ -23,11 +23,13 @@ wp_enqueue_script( 'pafw', PAFW()->plugin_url() . '/assets/js/card.js', $depende
 
 wp_localize_script( 'pafw', '_pafw', apply_filters( 'pafw_payment_script_params', array (
 	'gateway_domain'            => PAFW_Payment_Gateway::gateway_domain(),
+	'checkout_form_selector'    => is_checkout_pay_page() ? get_option( 'pafw-order-pay-form-selector', 'form#order_review' ) : get_option( 'pafw-checkout-form-selector', 'form.checkout' ),
 	'supported_payment_methods' => $supported_payment_methods,
 	'slug'                      => PAFW()->slug(),
 	'gateway'                   => $gateway_payment_methods,
 	'is_mobile'                 => wp_is_mobile(),
 	'_wpnonce'                  => wp_create_nonce( 'pgall-for-woocommerce' ),
+	'simple_pay'                => true,
 	'i18n'                      => array (
 		'popup_block_message' => __( '팝업이 차단되어 있습니다. 팝업설정을 변경하신 후 다시 시도해주세요.', 'pgall-for-woocommerce' )
 	)

@@ -10,6 +10,8 @@ if ( ! class_exists( 'PAFW_Gateway' ) ) {
 
 	class PAFW_Gateway {
 		public static function call( $command, $params, $order, $gateway ) {
+			do_action( 'pafw_gateway_before_api_request' );
+
 			$commands = explode( '/', $command );
 
 			$params['gateway'] = array (
@@ -60,6 +62,8 @@ if ( ! class_exists( 'PAFW_Gateway' ) ) {
 			}
 		}
 		static function redirect( $order, $gateway, $message = '', $success = true ) {
+			header( 'X-Frame-Options: ALLOWALL' );
+
 			$redirect_url = home_url();
 
 			if ( pafw_is_subscription( $order ) ) {
