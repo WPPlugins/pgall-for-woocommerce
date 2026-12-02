@@ -1,9 +1,13 @@
 <?php
+// phpcs:disable WordPress.DB.DirectDatabaseQuery
 
 defined( 'ABSPATH' ) || exit;
 class PAFW_Install {
+	static $update_functions = array(
+		'5.0.0' => array( __CLASS__, 'update_5_0_0_function' )
+	);
 	public static function init() {
-		add_action( 'init', array ( __CLASS__, 'check_version' ), 5 );
+		add_action( 'init', array( __CLASS__, 'check_version' ), 5 );
 	}
 	public static function check_version() {
 		if ( ! defined( 'IFRAME_REQUEST' ) && version_compare( get_option( 'pafw_db_version' ), PAFW_VERSION, '<' ) ) {
@@ -25,6 +29,15 @@ class PAFW_Install {
 
 		self::create_tables();
 		self::init_scheduled_action();
+
+		$current_version = get_option( 'pafw_db_version', null );
+
+		foreach ( self::$update_functions as $version => $callback ) {
+			if ( version_compare( $current_version, $version, '<' ) ) {
+				$callback();
+			}
+		}
+
 		self::update_db_version();
 
 		delete_transient( 'pafw_installing' );
@@ -61,7 +74,7 @@ class PAFW_Install {
 		$charset_collate = $wpdb->get_charset_collate();
 		$table_name = $wpdb->prefix . 'pafw_transaction';
 
-		if ( $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" ) != $table_name ) {
+		if ( $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" ) != $table_name ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$sql = "CREATE TABLE `$table_name` (
                       `id` bigint(20) NOT NULL AUTO_INCREMENT,
                       `date` datetime NOT NULL,
@@ -81,6 +94,35 @@ class PAFW_Install {
 			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 			dbDelta( $sql );
 		}
+		$table_name = $wpdb->prefix . 'pafw_bacs_receipt';
+
+		if ( $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" ) != $table_name ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$sql = "CREATE TABLE `$table_name` (
+					  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+					  `order_id` bigint(20) NOT NULL,
+					  `customer_id` bigint(20) NOT NULL,
+					  `status` varchar(255) DEFAULT NULL,
+					  `receipt_number` varchar(100) DEFAULT NULL,
+					  `message` varchar(1000) DEFAULT NULL,
+					  `date` datetime DEFAULT NULL,
+					  PRIMARY KEY (`id`),
+					  KEY `receipt_number` (`receipt_number`),
+					  KEY `status` (`status`),
+					  KEY `customer_id` (`order_id`,`customer_id`) USING BTREE
+                    ) $charset_collate;";
+
+			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+			dbDelta( $sql );
+		}
+	}
+	public static function update_5_0_0_function() {
+		as_schedule_single_action(
+			time(),
+			"pafw_migrate_token",
+			array(
+				"paged" => 1
+			)
+		);
 	}
 }
 

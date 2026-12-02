@@ -9,7 +9,7 @@ class PAFW_Autoloader {
 			spl_autoload_register( "__autoload" );
 		}
 
-		spl_autoload_register( array ( $this, 'autoload' ) );
+		spl_autoload_register( array( $this, 'autoload' ) );
 
 		$this->include_path = untrailingslashit( plugin_dir_path( PAFW_PLUGIN_FILE ) ) . '/includes/';
 	}
@@ -26,7 +26,7 @@ class PAFW_Autoloader {
 		return false;
 	}
 	public function autoload( $class ) {
-		static $gateways = array ( 'pafw', 'inicis', 'nicepay', 'kcp', 'lguplus', 'payco', 'kakaopay', 'kicc', 'npay' );
+		static $gateways = array( 'pafw', 'inicis', 'nicepay', 'kcp', 'tosspayments', 'lguplus', 'payco', 'kakaopay', 'kicc', 'settlebank', 'settlepg', 'settlevbank' );
 
 		$class = strtolower( $class );
 
@@ -53,6 +53,7 @@ class PAFW_Autoloader {
 			$path = $this->include_path . 'gateways/' . $paths[2] . '/';
 		} else if ( strpos( $class, 'pafw_setting_helper' ) === 0 ) {
 			$this->load_file( $this->include_path . '/admin/setting-manager/pafw-setting-helper.php' );
+
 			return;
 		} elseif ( strpos( $class, 'mfd_' ) === 0 ) {
 			$path = $this->include_path . 'fields/';

@@ -20,7 +20,7 @@ if ( ! class_exists( 'PAFW_Settings_Nicepay_Subscription' ) ) {
 							'title'     => '결제수단 이름',
 							'className' => 'fluid',
 							'type'      => 'Text',
-							'default'   => '나이스페이 정기결제',
+							'default'   => '신용카드 정기결제',
 							'tooltip'   => array (
 								'title' => array (
 									'content' => __( '결제 페이지에서 구매자들이 결제 진행 시 선택하는 결제수단명 입니다.', 'pgall-for-woocommerce' )
@@ -32,7 +32,7 @@ if ( ! class_exists( 'PAFW_Settings_Nicepay_Subscription' ) ) {
 							'title'     => '결제수단 설명',
 							'className' => 'fluid',
 							'type'      => 'TextArea',
-							'default'   => __( '나이스페이 정기결제를 진행합니다.', 'pgall-for-woocommerce' ),
+							'default'   => __( '신용카드 정기결제를 진행합니다.', 'pgall-for-woocommerce' ),
 							'tooltip'   => array (
 								'title' => array (
 									'content' => __( '결제 페이지에서 구매자들이 결제 진행 시 제공되는 결제수단 상세설명 입니다.', 'pgall-for-woocommerce' )

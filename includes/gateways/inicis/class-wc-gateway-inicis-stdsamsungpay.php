@@ -8,7 +8,7 @@ if ( class_exists( 'WC_Gateway_Inicis_StdSamsungpay' ) ) {
 	return;
 }
 
-class WC_Gateway_Inicis_StdSamsungpay extends WC_Gateway_Inicis {
+class WC_Gateway_Inicis_StdSamsungpay extends WC_Gateway_Inicis { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 
 	public function __construct() {
 		$this->id = 'inicis_stdsamsungpay';
@@ -22,6 +22,8 @@ class WC_Gateway_Inicis_StdSamsungpay extends WC_Gateway_Inicis {
 			$this->title       = $this->settings['title'];
 			$this->description = $this->settings['description'];
 		}
+
+		$this->supports[] = 'refunds';
 	}
 	public function get_accept_methods() {
 		$accept_methods = parent::get_accept_methods();
@@ -51,9 +53,9 @@ class WC_Gateway_Inicis_StdSamsungpay extends WC_Gateway_Inicis {
 		return $accept_methods;
 	}
 	public function process_approval_response( $order, $response ) {
-		$order->update_meta_data( "_pafw_card_num", $response['card_num'] );
-		$order->update_meta_data( "_pafw_card_code", $response['card_code'] );
-		$order->update_meta_data( "_pafw_card_name", $response['card_name'] );
+		$order->update_meta_data( "_pafw_card_num", pafw_get( $response, 'card_num' ) );
+		$order->update_meta_data( "_pafw_card_code", pafw_get( $response, 'card_code' ) );
+		$order->update_meta_data( "_pafw_card_name", pafw_get( $response, 'card_name' ) );
 		$order->save_meta_data();
 		
 		$this->add_payment_log( $order, '[ 결제 승인 완료 ]', array (

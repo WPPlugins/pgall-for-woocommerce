@@ -8,6 +8,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'PAFW_Settings_Lguplus_Card' ) ) {
 
 	class PAFW_Settings_Lguplus_Card extends PAFW_Settings_Lguplus {
+		function get_quotabase() {
+			$quotabase = array ();
+			for ( $i = 2; $i < 37; $i ++ ) {
+				$quotabase[ $i ] = $i . '개월';
+			}
+
+			return $quotabase;
+		}
 
 		function get_setting_fields() {
 			return array (
@@ -40,9 +48,22 @@ if ( ! class_exists( 'PAFW_Settings_Lguplus_Card' ) ) {
 							)
 						),
 						array (
+							'id'        => 'lguplus_card_quotabase',
+							'title'     => __( '할부 개월수', 'pgall-for-woocommerce' ),
+							'className' => '',
+							'type'      => 'Select',
+							'default'   => '',
+							'multiple'  => true,
+							'options'   => $this->get_quotabase(),
+							'tooltip'   => array (
+								'title' => array (
+									'content' => __( '할부 구매를 허용할 개월수를 선택합니다. 카드사 및 가맹점 정책에 따라 할부 개월수가 제한될 수 있습니다. 할부 구매 미선택시 일시불 결제만 가능합니다.', 'pgall-for-woocommerce' ),
+								)
+							)
+						),
+						array (
 							'id'        => 'lguplus_card_shopinterest',
 							'title'     => __( '무이자 할부 설정', 'pgall-for-woocommerce' ),
-							'showIf'    => array ( 'inicis_stdcard_use_nointerest' => 'yes' ),
 							'className' => 'fluid',
 							'type'      => 'Toggle',
 							'default'   => 'no',

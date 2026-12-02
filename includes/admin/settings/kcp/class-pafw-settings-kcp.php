@@ -7,7 +7,7 @@ if ( ! class_exists( 'PAFW_Settings_Kcp' ) ) {
 	abstract class PAFW_Settings_Kcp extends PAFW_Settings {
 
 		// 테스트 환경용 파라미터
-		static $sandbox = array (
+		static $sandbox = array(
 			'site_cd'        => 'T0000',
 			'site_key'       => '3grptw1.zW0GSo4PQdaGvsF__',
 			'gw_url'         => 'testpaygw.kcp.co.kr',
@@ -18,14 +18,15 @@ if ( ! class_exists( 'PAFW_Settings_Kcp' ) ) {
 			'cash_bills_url' => 'https://testadmin8.kcp.co.kr/Modules/Service/Cash/Cash_Bill_Common_View.jsp?'
 		);
 
-		static $mobile_pay_method_desc = array (
-			'card' => '신용카드',
-			'acnt' => '계좌이체',
-			'vcnt' => '가상계좌',
-			'mobx' => '휴대폰'
+		static $mobile_pay_method_desc = array(
+			'card'     => '신용카드',
+			'acnt'     => '계좌이체',
+			'vcnt'     => '가상계좌',
+			'mobx'     => '휴대폰',
+			'applepay' => '애플페이'
 		);
 
-		static $pc_pay_method_desc = array (
+		static $pc_pay_method_desc = array(
 			'100000000000' => '신용카드',
 			'010000000000' => '계좌이체',
 			'001000000000' => '가상계좌',
@@ -33,7 +34,7 @@ if ( ! class_exists( 'PAFW_Settings_Kcp' ) ) {
 		);
 
 
-		static $card_company = array (
+		static $card_company = array(
 			'CCLG' => '신한',
 			'CCDI' => '현대',
 			'CCLO' => '롯데',
@@ -59,7 +60,7 @@ if ( ! class_exists( 'PAFW_Settings_Kcp' ) ) {
 			'BC81' => '하나비씨'
 		);
 
-		static $noint_quota_month = array (
+		static $noint_quota_month = array(
 			"02" => 2,
 			"03" => 3,
 			"04" => 4,
@@ -73,7 +74,7 @@ if ( ! class_exists( 'PAFW_Settings_Kcp' ) ) {
 			"12" => 12
 		);
 
-		static $vbank_list = array (
+		static $vbank_list = array(
 			'03' => '기업은행',
 			'04' => '국민은행',
 			'05' => '외환은행',

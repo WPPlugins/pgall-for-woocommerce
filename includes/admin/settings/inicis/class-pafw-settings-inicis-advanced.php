@@ -1,6 +1,6 @@
 <?php
 
-//소스에 URL로 직접 접근 방지
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -67,6 +67,14 @@ if ( ! class_exists( 'PAFW_Settings_Inicis_Advanced' ) ) {
 							)
 						),
 						array (
+							'id'        => 'global_visa3d',
+							'title'     => __( '해외카드 결제지원', 'pgall-for-woocommerce' ),
+							'className' => '',
+							'type'      => 'Toggle',
+							'default'   => 'no',
+							'desc2'     => __( '<div class="desc2">모바일 결제 시 해외카드 결제를 지원합니다. (주의) 해외카드 결제를 지원하시려면 이니시스와 계약이 필요합니다.</div>', 'pgall-for-woocommerce' ), // phpcs:ignore WordPress.WP.I18n.NoHtmlWrappedStrings
+						),
+						array (
 							'id'        => 'show_save_button',
 							'title'     => __( '변경사항 버튼노출', 'pgall-for-woocommerce' ),
 							'className' => '',
@@ -78,31 +86,6 @@ if ( ! class_exists( 'PAFW_Settings_Inicis_Advanced' ) ) {
 								)
 							)
 						),
-					)
-				),
-				array (
-					'type'     => 'Section',
-					'title'    => '운영 설정',
-					'elements' => array (
-						array (
-							'id'        => 'interface_mode',
-							'title'     => __( '인터페이스 모드', 'pgall-for-woocommerce' ),
-							'className' => '',
-							'type'      => 'Select',
-							'default'   => 'standard',
-							'options'   => array (
-								'standard' => '표준',
-								'gateway'  => '게이트웨이'
-							)
-						),
-						array (
-							'id'        => 'gateway_id',
-							'title'     => __( '게이트웨이 아이디', 'pgall-for-woocommerce' ),
-							'showIf'         => array ( 'interface_mode' => 'gateway' ),
-							'className' => 'fluid',
-							'type'      => 'Text',
-							'default'   => '',
-						)
 					)
 				)
 			);

@@ -4,15 +4,15 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 
 	class PAFW_Exchange_Return_Manager {
 
-		private static $request_status = array ( 'exchange-request', 'return-request' );
-		private static $accept_status = array ( 'accept-exchange', 'accept-return' );
+		private static $request_status = array( 'exchange-request', 'return-request' );
+		private static $accept_status = array( 'accept-exchange', 'accept-return' );
 
 
 		private static $valid_order_statuses_for_exchange_return = null;
 
-		private static $cached_orders = array ();
+		private static $cached_orders = array();
 		public static function pafw_order_is_editable( $editable, $order ) {
-			return $editable || in_array( $order->get_status(), array ( 'return-request', 'exchange-request', 'accept-exchange', 'accept-return' ) );
+			return $editable || in_array( $order->get_status(), array( 'return-request', 'exchange-request', 'accept-exchange', 'accept-return' ) );
 		}
 
 		public static function support_exchange_return() {
@@ -30,7 +30,7 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 		public static function get_label() {
 			if ( self::support_exchange() && self::support_return() ) {
 				return __( '교환 / 반품', 'pgall-for-woocommerce' );
-			} else if ( self::support_exchange() ) {
+			} elseif ( self::support_exchange() ) {
 				return __( '교환', 'pgall-for-woocommerce' );
 			} else {
 				return __( '반품', 'pgall-for-woocommerce' );
@@ -38,7 +38,7 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 		}
 		public static function add_exchange_return_actions( $actions, $order ) {
 			if ( self::support_exchange_return() && PAFW_Exchange_Return_Manager::can_exchange_return( $order ) ) {
-				$actions['exchange_return_request'] = array (
+				$actions[ 'exchange_return_request' ] = array(
 					'url'  => apply_filters( 'pafw_ex_request_url', wc_get_endpoint_url( 'pafw-ex', $order->get_id() ), $order ),
 					'name' => self::get_label()
 				);
@@ -55,33 +55,35 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 			$skip_virtual = 'yes' == get_option( 'pafw-gw-ex-skip-virtual', 'no' );
 
 			// Make order items info
-			$order_items = array ();
+			$order_items = array();
 			foreach ( $order->get_items() as $key => $item ) {
 				if ( ! $skip_virtual || ! self::is_virtual( $item ) ) {
-					$order_items[ $key ] = intval( $item['qty'] );
+					$order_items[ $key ] = intval( $item[ 'qty' ] );
 				}
 			}
 
 			$exchange_return_orders = self::get_exchange_return_orders( $order );
-			if ( empty( $exchange_return_orders ) ) {
-				return $order_items;
-			}
-
-			// Remove exchanged or returned items from order items info
-			foreach ( $exchange_return_orders as $exchage_return_order ) {
-				foreach ( $exchage_return_order->get_items() as $item ) {
-					$order_items[ $item['exchange_return_item_id'] ] -= $item['qty'];
+			if ( ! empty( $exchange_return_orders ) ) {
+				// Remove exchanged or returned items from order items info
+				foreach ( $exchange_return_orders as $exchage_return_order ) {
+					foreach ( $exchage_return_order->get_items() as $item ) {
+						$order_items[ $item[ 'exchange_return_item_id' ] ] -= $item[ 'qty' ];
+					}
 				}
+
+				// Filter valid order items
+				$order_items = array_filter( $order_items, function ( $item ) {
+					return $item > 0;
+				} );
 			}
 
-			// Filter valid order items
-			$order_items = array_filter( $order_items, function ( $item ) {
-				return $item > 0;
-			} );
-
-			return $order_items;
+			return apply_filters( 'pafw_get_valid_exchange_return_order_items', $order_items, $order );
 		}
 		public static function can_exchange_return( $order ) {
+			if ( ! pafw_is_valid_pafw_order( $order ) ) {
+				return false;
+			}
+
 			$order_statuses = self::get_valid_order_statuses_for_exchange_or_return();
 
 			if ( ! in_array( $order->get_status(), $order_statuses ) ) {
@@ -108,17 +110,17 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 			return true;
 		}
 		public static function get_valid_order_statuses_for_exchange_or_return() {
-			return apply_filters( 'pafw_get_valid_order_statuses_for_exchange_or_return', array ( 'shipped', 'completed' ) );
+			return apply_filters( 'pafw_get_valid_order_statuses_for_exchange_or_return', explode( ',', get_option( 'pafw-gw-ex-order-statuses', 'shipped,completed' ) ) );
 		}
 		public static function get_exchange_return_orders( $order ) {
 			$order_id = $order->get_id();
 			$orders   = pafw_get( self::$cached_orders, $order_id, null );
 
 			if ( is_null( $orders ) ) {
-				self::$cached_orders[ $order_id ] = wc_get_orders( array (
+				self::$cached_orders[ $order_id ] = wc_get_orders( array(
 					'type'   => 'shop_order_pafw_ex',
 					'parent' => $order_id,
-					'limit'  => -1,
+					'limit'  => - 1,
 				) );
 
 				$orders = pafw_get( self::$cached_orders, $order_id, null );
@@ -126,106 +128,123 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 
 			return $orders;
 		}
-		public static function create_exchange_return( $args = array () ) {
-			$default_args = array (
-				'reason'     => null,
-				'order_id'   => 0,
-				'refund_id'  => 0,
-				'line_items' => array (),
-				'date'       => current_time( 'mysql', 0 )
+		public static function create_exchange_return( $args = array() ) {
+			$default_args = array(
+				'reason'             => null,
+				'order_id'           => 0,
+				'exchange_return_id' => 0,
+				'order_items'        => array(),
 			);
 
 			$args = wp_parse_args( $args, $default_args );
 
-			if ( empty( $args['order_items'] ) ) {
-				throw new Exception( __( '교환 또는 반품할 상품을 선택해주세요.' ) );
+			if ( ! in_array( pafw_get( $args, 'type' ), array( 'exchange', 'return' ) ) ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new Exception( __( 'Invalid Request', 'pgall-for-woocommerce' ) );
 			}
 
-			if ( empty( $args['reason'] ) ) {
-				throw new Exception( __( '교환 또는 반품 사유를 입력해주세요.' ) );
+			if ( empty( $args[ 'order_items' ] ) ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new Exception( __( '교환 또는 반품할 상품을 선택해주세요.', 'pgall-for-woocommerce' ) );
 			}
 
-			$exchange_return_data = array ();
-
-			if ( ! empty( $args['exchange_return_id'] ) && $args['exchange_return_id'] > 0 ) {
-				$updating                   = true;
-				$exchange_return_data['ID'] = $args['exchange_return_id'];
-			} else {
-				$updating                              = false;
-				$exchange_return_data['post_type']     = 'shop_order_pafw_ex';
-				$exchange_return_data['post_status']   = 'wc-processing';
-				$exchange_return_data['ping_status']   = 'closed';
-				$exchange_return_data['post_author']   = get_current_user_id() ? get_current_user_id() : 1;
-				$exchange_return_data['post_password'] = uniqid( 'refund_' );
-				$exchange_return_data['post_parent']   = absint( $args['order_id'] );
-				$exchange_return_data['post_title']    = sprintf( __( 'Exchange or Return &ndash; %s', 'pgall-for-woocommerce' ), strftime( _x( '%b %d, %Y @ %I:%M %p', 'Order date parsed by strftime', 'pgall-for-woocommerce' ) ) );
-				$exchange_return_data['post_date']     = $args['date'];
+			if ( empty( $args[ 'reason' ] ) ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new Exception( __( '교환 또는 반품 사유를 입력해주세요.', 'pgall-for-woocommerce' ) );
 			}
 
-			if ( ! is_null( $args['reason'] ) ) {
-				$exchange_return_data['post_excerpt'] = $args['reason'];
+			$order = wc_get_order( $args[ 'order_id' ] );
+
+			if ( ! $order ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new Exception( __( 'Invalid order ID.', 'pgall-for-woocommerce' ) );
 			}
 
-			if ( $updating ) {
-				$exchange_return_id = wp_update_post( $exchange_return_data );
-			} else {
-				$exchange_return_id = wp_insert_post( apply_filters( 'pafw_new_exchange_return_data', $exchange_return_data ), true );
+			if ( $order->get_customer_id() != get_current_user_id() ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new Exception( __( 'Invalid Request', 'pgall-for-woocommerce' ) );
 			}
 
-			if ( is_wp_error( $exchange_return_id ) ) {
-				return $exchange_return_id;
-			}
+			if ( empty( $args[ 'exchange_return_id' ] ) ) {
+				$exchange_return_order = new PAFW_Order_Exchange_Return();
+				$exchange_return_order->set_download_permissions_granted( true );
+				$exchange_return_order->save();
 
-			if ( ! $updating ) {
-				// Get exchange or return object
-				$exchange_return = wc_get_order( $exchange_return_id );
-				$order           = wc_get_order( $args['order_id'] );
-
-				// Default exchange or return meta data
-				$exchange_return->update_meta_data( '_type', $args['type'] );
-				$exchange_return->update_meta_data( '_reason', $args['reason'] );
-				$exchange_return->update_meta_data( '_requests', pafw_get( $args, 'requests' ) );
-				$exchange_return->save_meta_data();
-
-				if ( sizeof( $args['order_items'] ) > 0 ) {
+				if ( sizeof( $args[ 'order_items' ] ) > 0 ) {
 					$order_items = $order->get_items();
 
-					foreach ( array_keys( $args['order_items'] ) as $exchange_return_item_id ) {
-						if ( isset( $order_items[ $exchange_return_item_id ] ) ) {
-							if ( empty( $args['exchange_return_qty'][ $exchange_return_item_id ] ) ) {
-								continue;
-							}
+					foreach ( array_keys( $args[ 'order_items' ] ) as $exchange_return_item_id ) {
+						if ( empty( $args[ 'exchange_return_qty' ][ $exchange_return_item_id ] ) ) {
+							continue;
+						}
+						$order_item = pafw_get( $order_items, $exchange_return_item_id, null );
 
-							$new_item_id = $exchange_return->add_product( $order->get_product_from_item( $order_items[ $exchange_return_item_id ] ), $args['exchange_return_qty'][ $exchange_return_item_id ] );
-							wc_add_order_item_meta( $new_item_id, '_exchange_return_item_id', $exchange_return_item_id );
+						if ( ! is_null( $order_item ) ) {
+							$ex_qty = intval( $args[ 'exchange_return_qty' ][ $exchange_return_item_id ] );
 
-							if ( ! empty( $order_items[ $exchange_return_item_id ]['variation_id'] ) ) {
-								$variations = wc_get_product_variation_attributes( $order_items[ $exchange_return_item_id ]['variation_id'] );
-								foreach ( $variations as $key => $value ) {
-									wc_add_order_item_meta( $new_item_id, str_replace( 'attribute_', '', $key ), $value );
+							$line_item = new WC_Order_Item_Product();
+							$line_item->set_props( array(
+								'name'         => $order_item->get_name(),
+								'quantity'     => $args[ 'exchange_return_qty' ][ $exchange_return_item_id ],
+								'tax_class'    => $order_item->get_tax_class(),
+								'product_id'   => $order_item->get_product_id(),
+								'variation_id' => $order_item->get_variation_id(),
+							) );
+
+							foreach ( $order_item->get_meta_data() as $meta_data ) {
+								$data = $meta_data->get_data();
+
+								if ( apply_filters( 'pafw_copy_meta_data_to_ex_order_item', true, $data ) ) {
+									$line_item->update_meta_data( $data[ 'key' ], $data[ 'value' ] );
 								}
 							}
+
+							$line_item->set_total( $order_item->get_total() * ( $ex_qty / $order_item->get_quantity() ) );
+							$line_item->set_total_tax( $order_item->get_total_tax() * ( $ex_qty / $order_item->get_quantity() ) );
+							$line_item->set_subtotal( $order_item->get_subtotal() * ( $ex_qty / $order_item->get_quantity() ) );
+							$line_item->set_subtotal_tax( $order_item->get_subtotal_tax() * ( $ex_qty / $order_item->get_quantity() ) );
+
+							if ( ! empty( $args[ 'exchange_item' ] ) ) {
+								$line_item->update_meta_data( '_exchange_product_id', pafw_get( $args[ 'exchange_item' ], $exchange_return_item_id ) );
+							}
+							$line_item->update_meta_data( '_exchange_return_item_id', $exchange_return_item_id );
+							$line_item->save();
+
+							$exchange_return_order->add_item( $line_item );
 						}
 					}
 				}
-
-				$exchange_return->calculate_totals();
-				if ( ! empty( $args['refund_bank_account'] ) ) {
-					$order->add_order_note( sprintf( '[환불계좌정보]<br>교환/반품 번호 : #%d<br>%s', $exchange_return_id, $args['refund_bank_account'] ) );
-				}
-
-				do_action( 'pafw_exchange_return_created', $exchange_return_id, $args );
+			} else {
+				$exchange_return_order = new PAFW_Order_Exchange_Return( $args[ 'refund_id' ] );
 			}
 
-			// Clear transients
-			wc_delete_shop_order_transients( $args['order_id'] );
+			$exchange_return_order->calculate_totals();
 
-			return new PAFW_Order_Exchange_Return( $exchange_return_id );
+			$exchange_return_order->set_parent_id( $order->get_id() );
+			$exchange_return_order->set_status( 'processing' );
+			$exchange_return_order->set_customer_id( $order->get_customer_id() );
+			$exchange_return_order->set_ex_type( pafw_get( $args, 'type' ) );
+			$exchange_return_order->set_reason( pafw_get( $args, 'reason' ) );
+			$exchange_return_order->set_request( pafw_get( $args, 'requests' ) );
+
+			$exchange_return_order->save();
+			if ( ! empty( $args[ 'refund_bank_account' ] ) ) {
+				$order->add_order_note( sprintf( '[환불계좌정보]<br>교환/반품 번호 : #%d<br>%s', $exchange_return_order->get_id(), $args[ 'refund_bank_account' ] ) );
+			}
+
+			do_action( 'pafw_exchange_return_created', $exchange_return_order->get_id(), $args );
+
+			// Clear transients
+			wc_delete_shop_order_transients( $args[ 'order_id' ] );
+
+			return new PAFW_Order_Exchange_Return( $exchange_return_order->get_id() );
 		}
 		public static function woocommerce_order_status_changed( $order_id, $old_status, $new_status ) {
 			if ( self::support_exchange_return() ) {
 				if ( in_array( $old_status, self::$accept_status ) || ( in_array( $old_status, self::$request_status ) && ! in_array( $new_status, self::$accept_status ) ) ) {
-					$ex_orders = self::get_exchange_return_orders( $order_id );
+					$order = wc_get_order( $order_id );
+
+					$ex_orders = self::get_exchange_return_orders( $order );
 
 					if ( ! empty( $ex_orders ) ) {
 						foreach ( $ex_orders as $ex_order ) {
@@ -241,6 +260,13 @@ if ( ! class_exists( 'PAFW_Exchange_Return_Manager' ) ) {
 					$order->save_meta_data();
 				}
 			}
+		}
+		public static function maybe_set_download_not_permitted( $is_permitted, $order ) {
+			if ( 'shop_order_pafw_ex' == $order->get_type() ) {
+				$is_permitted = false;
+			}
+
+			return $is_permitted;
 		}
 	}
 

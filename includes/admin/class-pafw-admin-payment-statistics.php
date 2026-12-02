@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.DateTime.RestrictedFunctions.date_date, WordPress.DB.PreparedSQL.NotPrepared, WordPress.Security.NonceVerification, WordPress.DB.DirectDatabaseQuery
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,12 +31,12 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$start_date = date( 'Y-m-d', strtotime( $date_from ) );
 			$end_date   = date( 'Y-m-d', strtotime( $date_to ) );
 
-			if ( count( $results ) == 0 || $results[0]['pafw_date'] != $start_date ) {
-				array_unshift( $results, array ( 'pafw_date' => $start_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' ) );
+			if ( count( $results ) == 0 || $results[ 0 ][ 'pafw_date' ] != $start_date ) {
+				array_unshift( $results, array( 'pafw_date' => $start_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' ) );
 			}
 
-			if ( $results[ count( $results ) - 1 ]['pafw_date'] != $end_date ) {
-				$results[] = array ( 'pafw_date' => $end_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' );
+			if ( $results[ count( $results ) - 1 ][ 'pafw_date' ] != $end_date ) {
+				$results[] = array( 'pafw_date' => $end_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' );
 			}
 
 			return $results;
@@ -64,12 +65,12 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$start_date = date( 'Y-m-d', strtotime( date( 'Y\WW', strtotime( $date_from ) ) . ' -1 days' ) );
 			$end_date   = date( 'Y-m-d', strtotime( date( 'Y\WW', strtotime( $date_to ) ) . ' -1 days' ) );
 
-			if ( count( $results ) == 0 || $results[0]['pafw_date'] != $start_date ) {
-				array_unshift( $results, array ( 'pafw_date' => $start_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' ) );
+			if ( count( $results ) == 0 || $results[ 0 ][ 'pafw_date' ] != $start_date ) {
+				array_unshift( $results, array( 'pafw_date' => $start_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' ) );
 			}
 
-			if ( $results[ count( $results ) - 1 ]['pafw_date'] != $end_date ) {
-				$results[] = array ( 'pafw_date' => $end_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' );
+			if ( $results[ count( $results ) - 1 ][ 'pafw_date' ] != $end_date ) {
+				$results[] = array( 'pafw_date' => $end_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' );
 			}
 
 			return $results;
@@ -98,12 +99,12 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$start_date = date( 'Y-m-01', strtotime( $date_from ) );
 			$end_date   = date( 'Y-m-01', strtotime( $date_to ) );
 
-			if ( count( $results ) == 0 || $results[0]['pafw_date'] != $start_date ) {
-				array_unshift( $results, array ( 'pafw_date' => $start_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' ) );
+			if ( count( $results ) == 0 || $results[ 0 ][ 'pafw_date' ] != $start_date ) {
+				array_unshift( $results, array( 'pafw_date' => $start_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' ) );
 			}
 
-			if ( $results[ count( $results ) - 1 ]['pafw_date'] != $end_date ) {
-				$results[] = array ( 'pafw_date' => $end_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' );
+			if ( $results[ count( $results ) - 1 ][ 'pafw_date' ] != $end_date ) {
+				$results[] = array( 'pafw_date' => $end_date, 'success' => '0', 'request' => '0', 'positive' => '0', 'negative' => '0' );
 			}
 
 			return $results;
@@ -131,12 +132,12 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$start_date = date( 'Y-m-d', strtotime( $date_from ) );
 			$end_date   = date( 'Y-m-d', strtotime( $date_to ) );
 
-			if ( count( $results ) == 0 || $results[0]['pafw_date'] != $start_date ) {
-				array_unshift( $results, array ( 'pafw_date' => $start_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' ) );
+			if ( count( $results ) == 0 || $results[ 0 ][ 'pafw_date' ] != $start_date ) {
+				array_unshift( $results, array( 'pafw_date' => $start_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' ) );
 			}
 
-			if ( $results[ count( $results ) - 1 ]['pafw_date'] != $end_date ) {
-				$results[] = array ( 'pafw_date' => $end_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' );
+			if ( $results[ count( $results ) - 1 ][ 'pafw_date' ] != $end_date ) {
+				$results[] = array( 'pafw_date' => $end_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' );
 			}
 
 			return $results;
@@ -166,12 +167,12 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$start_date = date( 'Y-m-d', strtotime( date( 'Y\WW', strtotime( $date_from ) ) . ' -1 days' ) );
 			$end_date   = date( 'Y-m-d', strtotime( date( 'Y\WW', strtotime( $date_to ) ) . ' -1 days' ) );
 
-			if ( count( $results ) == 0 || $results[0]['pafw_date'] != $start_date ) {
-				array_unshift( $results, array ( 'pafw_date' => $start_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' ) );
+			if ( count( $results ) == 0 || $results[ 0 ][ 'pafw_date' ] != $start_date ) {
+				array_unshift( $results, array( 'pafw_date' => $start_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' ) );
 			}
 
-			if ( $results[ count( $results ) - 1 ]['pafw_date'] != $end_date ) {
-				$results[] = array ( 'pafw_date' => $end_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' );
+			if ( $results[ count( $results ) - 1 ][ 'pafw_date' ] != $end_date ) {
+				$results[] = array( 'pafw_date' => $end_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' );
 			}
 
 			return $results;
@@ -202,12 +203,12 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$start_date = date( 'Y-m-01', strtotime( $date_from ) );
 			$end_date   = date( 'Y-m-01', strtotime( $date_to ) );
 
-			if ( count( $results ) == 0 || $results[0]['pafw_date'] != $start_date ) {
-				array_unshift( $results, array ( 'pafw_date' => $start_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' ) );
+			if ( count( $results ) == 0 || $results[ 0 ][ 'pafw_date' ] != $start_date ) {
+				array_unshift( $results, array( 'pafw_date' => $start_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' ) );
 			}
 
-			if ( $results[ count( $results ) - 1 ]['pafw_date'] != $end_date ) {
-				$results[] = array ( 'pafw_date' => $end_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' );
+			if ( $results[ count( $results ) - 1 ][ 'pafw_date' ] != $end_date ) {
+				$results[] = array( 'pafw_date' => $end_date, 'pc_count' => '0', 'pc_amount' => '0', 'mobile_count' => '0', 'mobile_amount' => '0' );
 			}
 
 			return $results;
@@ -230,16 +231,16 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 
 			$result = $wpdb->get_row( $sql, ARRAY_A );
 
-			$completed = $result['success'];
-			$cancelled = $result['positive'];
-			$failed    = $result['negative'];
+			$completed = $result[ 'success' ];
+			$cancelled = $result[ 'positive' ];
+			$failed    = $result[ 'negative' ];
 			$total     = $completed + $cancelled + $failed;
 
-			$response = array (
-				'request'   => array ( 'count' => number_format( $total ) ),
-				'completed' => array ( 'count' => number_format( $completed ), 'percent' => 0 == $total ? 0 : number_format( $completed / $total * 100, 1 ) ),
-				'cancelled' => array ( 'count' => number_format( $cancelled ), 'percent' => 0 == $total ? 0 : number_format( $cancelled / $total * 100, 1 ) ),
-				'failed'    => array ( 'count' => number_format( $failed ), 'percent' => 0 == $total ? 0 : number_format( $failed / $total * 100, 1 ) )
+			$response = array(
+				'request'   => array( 'count' => number_format( $total ) ),
+				'completed' => array( 'count' => number_format( $completed ), 'percent' => 0 == $total ? 0 : number_format( $completed / $total * 100, 1 ) ),
+				'cancelled' => array( 'count' => number_format( $cancelled ), 'percent' => 0 == $total ? 0 : number_format( $cancelled / $total * 100, 1 ) ),
+				'failed'    => array( 'count' => number_format( $failed ), 'percent' => 0 == $total ? 0 : number_format( $failed / $total * 100, 1 ) )
 			);
 
 			return $response;
@@ -264,34 +265,34 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			$fail    = 0;
 
 			foreach ( $result as $item ) {
-				if ( '0000' == $item['result_code'] ) {
-					$success += $item['count'];
-				} else if ( in_array( $item['result_code'], array ( '1001', '1002' ) ) ) {
-					$cancel += $item['count'];
+				if ( '0000' == $item[ 'result_code' ] ) {
+					$success += $item[ 'count' ];
+				} elseif ( in_array( $item[ 'result_code' ], array( '1001', '1002' ) ) ) {
+					$cancel += $item[ 'count' ];
 				} else {
-					$fail += $item['count'];
+					$fail += $item[ 'count' ];
 				}
 			}
 
 
-			$statuses = array (
-				'negative' => array (
-					array (
+			$statuses = array(
+				'negative' => array(
+					array(
 						'label' => '결제성공',
 						'value' => $success
 					),
-					array (
+					array(
 						'label' => '결제실패',
 						'value' => $fail + $cancel,
 						'color' => '#cc4748'
 					)
 				),
-				'positive' => array (
-					array (
+				'positive' => array(
+					array(
 						'label' => '결제성공',
 						'value' => $success + $cancel
 					),
-					array (
+					array(
 						'label' => '결제실패',
 						'value' => $fail,
 						'color' => '#cc4748'
@@ -380,44 +381,23 @@ if ( ! class_exists( 'PAFW_Admin_Payment_Statistics' ) ) :
 			return $result;
 		}
 
-		static function get_sales_by_payment_method( $date_from, $date_to = '', $order_statuses = array ( 'wc-cancelled', 'wc-failed', 'wc-on-hold', 'wc-pending' ) ) {
-			global $wpdb;
-
-			$date_where           = "AND ( posts.post_date BETWEEN '{$date_from}' AND '{$date_to}' )";
-			$order_statuses_where = "'" . implode( "','", $order_statuses ) . "'";
-
-			$sql = "SELECT paymethod.meta_value payment_method, SUM(postmeta.meta_value) value
-					FROM {$wpdb->posts} posts
-					LEFT JOIN {$wpdb->postmeta}  as postmeta ON posts.ID = postmeta.post_id AND postmeta.meta_key = '_order_total'
-					LEFT JOIN {$wpdb->postmeta}  as paymethod ON posts.ID = paymethod.post_id AND paymethod.meta_key = '_payment_method_title'
-					WHERE
-						posts.post_type = 'shop_order' AND
-						posts.post_status NOT IN ( {$order_statuses_where}  )
-						{$date_where}
-					GROUP BY payment_method";
-
-			$result = $wpdb->get_results( $sql, ARRAY_A );
-
-			return $result;
-		}
-
 		static function get_data() {
-			$date_from = $_REQUEST['date_from'] . ' 00:00:00';
-			$date_to   = $_REQUEST['date_to'] . ' 23:59:59';
-			$interval  = $_REQUEST['interval'];
+			$date_from = pafw_get( $_REQUEST, 'date_from' ) . ' 00:00:00';
+			$date_to   = pafw_get( $_REQUEST, 'date_to' ) . ' 23:59:59';
+			$interval  = pafw_get( $_REQUEST, 'interval' );
 
 			if ( '1d' == $interval ) {
 				$data              = self::get_daily_statistics( $date_from, $date_to );
 				$device_sales_data = self::get_daily_sales_count_for_device( $date_from, $date_to );
-			} else if ( '1w' == $interval ) {
+			} elseif ( '1w' == $interval ) {
 				$data              = self::get_weekly_statistics( $date_from, $date_to );
 				$device_sales_data = self::get_weekly_sales_count_for_device( $date_from, $date_to );
-			} else if ( '1M' == $interval ) {
+			} elseif ( '1M' == $interval ) {
 				$data              = self::get_monthly_statistics( $date_from, $date_to );
 				$device_sales_data = self::get_monthly_sales_count_for_device( $date_from, $date_to );
 			}
 
-			wp_send_json_success( array (
+			wp_send_json_success( array(
 				'payment_statistics'                => self::get_payment_statistic( $date_from, $date_to ),
 				'order_stat_by_date'                => $data,
 				'device_sales_data'                 => $device_sales_data,

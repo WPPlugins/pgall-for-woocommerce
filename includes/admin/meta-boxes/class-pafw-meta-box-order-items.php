@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PAFW_Meta_Box_Order_Items {
 
 	public static function output_exchange_return_request( $order_id ) {
-		$order = wc_get_order( $order_id );
+		$order = PAFW_HPOS::get_order( $order_id );
 
 		if ( $exchange_returns = PAFW_Exchange_Return_Manager::get_exchange_return_orders( $order ) ) {
 

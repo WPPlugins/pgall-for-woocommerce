@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.DateTime.RestrictedFunctions.date_date
+// phpcs:disable WordPress.Security.NonceVerification.Recommended
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,15 +19,15 @@ if ( ! class_exists( 'PAFW_Admin_Notice' ) ) :
 			self::$dismiss_args = $slug . '-dismiss';
 
 
-			add_action( 'admin_init', array ( __CLASS__, 'admin_init' ) );
-			add_action( 'admin_notices', array ( __CLASS__, 'admin_notices' ) );
+			add_action( 'admin_init', array( __CLASS__, 'admin_init' ) );
+			add_action( 'admin_notices', array( __CLASS__, 'admin_notices' ) );
 		}
 
 		static function admin_init() {
 			if ( ! empty( $_REQUEST[ self::$dismiss_args ] ) ) {
-				$transient = get_transient( self::$slug . '-notice-' . $_REQUEST[ self::$dismiss_args ] );
+				$transient = get_transient( self::$slug . '-notice-' . pafw_get( $_REQUEST, self::$dismiss_args ) );
 				if ( empty( $transient ) ) {
-					set_transient( self::$slug . '-notice-' . $_REQUEST[ self::$dismiss_args ], 'yes', MONTH_IN_SECONDS );
+					set_transient( self::$slug . '-notice-' . pafw_get( $_REQUEST, self::$dismiss_args ), 'yes', MONTH_IN_SECONDS );
 				}
 			}
 		}
@@ -35,7 +37,7 @@ if ( ! class_exists( 'PAFW_Admin_Notice' ) ) :
 		}
 
 		static function convert_smart_quotes( $string ) {
-			$quotes = array (
+			$quotes = array(
 				"\xC2\xAB"     => '"', // « (U+00AB) in UTF-8
 				"\xC2\xBB"     => '"', // » (U+00BB) in UTF-8
 				"\xE2\x80\x98" => "'", // ‘ (U+2018) in UTF-8
@@ -54,59 +56,40 @@ if ( ! class_exists( 'PAFW_Admin_Notice' ) ) :
 		}
 
 		static function admin_notices() {
-			$admin_notices = self::get_admin_notices();
+			try {
+				$admin_notices = self::get_admin_notices();
 
-			if ( ! empty( $admin_notices ) ) {
+				if ( ! empty( $admin_notices ) && is_array( $admin_notices ) ) {
 
-				foreach ( $admin_notices as $admin_notice ) {
-					$transient = get_transient( self::$slug . '-notice-' . $admin_notice['id'] );
+					foreach ( $admin_notices as $admin_notice ) {
+						if ( is_array( $admin_notice ) && isset( $admin_notice[ 'id' ] ) ) {
+							$transient = get_transient( self::$slug . '-notice-' . $admin_notice[ 'id' ] );
 
-					if ( empty( $transient ) ) {
-						$options = strip_tags( html_entity_decode( $admin_notice['excerpt']['rendered'] ) );
-						$options = json_decode( self::convert_smart_quotes( $options ), true );
+							if ( empty( $transient ) ) {
+								$excerpt = pafw_get( $admin_notice, 'excerpt', array() );
 
-						$version = self::get_options( $options, 'version' );
-						if ( empty( $version ) || version_compare( self::$version, $version, "<" ) ) {
-							?>
-                            <div class="notice is-dismissible notice-<?php echo self::get_options( $options, 'type', 'success' ); ?>">
-								<?php echo $admin_notice['content']['rendered']; ?>
-								<?php if ( 'no' != self::get_options( $options, 'dismiss', 'yes' ) ) : ?>
-                                    <a href="<?php echo add_query_arg( self::$dismiss_args, $admin_notice['id'] ); ?>" class="button" style="margin-bottom: 10px;">더보지않기</a>
-								<?php endif; ?>
-                            </div>
-							<?php
+								$options = wp_strip_all_tags( html_entity_decode( pafw_get( $excerpt, 'rendered' ) ) );
+								$options = json_decode( self::convert_smart_quotes( $options ), true );
+
+								$version = pafw_get( $options, 'version' );
+								if ( empty( $version ) || version_compare( self::$version, $version, "<" ) ) {
+									?>
+                                    <div class="notice is-dismissible notice-<?php echo esc_attr( self::get_options( $options, 'type', 'success' ) ); ?>">
+										<?php
+										echo wp_kses_post( $admin_notice[ 'content' ][ 'rendered' ] );
+										?>
+										<?php if ( 'no' != self::get_options( $options, 'dismiss', 'yes' ) ) : ?>
+                                            <a href="<?php echo esc_url( add_query_arg( self::$dismiss_args, $admin_notice[ 'id' ] ) ); ?>" class="button" style="margin-bottom: 10px;">더보지않기</a>
+										<?php endif; ?>
+                                    </div>
+									<?php
+								}
+							}
 						}
 					}
 				}
+			} catch ( Exception $e ) {
 
-			}
-		}
-
-		static function update_usage_statictic() {
-			if ( 'yes' == get_option( self::$slug . '-agree-to-tac', 'no' ) ) {
-				$url = 'https://39yctrcvoi.execute-api.ap-northeast-2.amazonaws.com/PAFW/pafw-statistic';
-
-				$enabled_gateways = PAFW()->get_enabled_payment_gateways();
-
-				$data = array (
-					'siteURL'    => site_url(),
-					'email'      => get_option( 'admin_email', 'none' ),
-					'gateways'   => empty( $enabled_gateways ) ? array ( 'none' ) : $enabled_gateways,
-					'version'    => self::$version,
-					'lastUpdate' => date( 'Y-m-d H:i:s' )
-				);
-
-				wp_remote_post( $url, array (
-						'method'      => 'POST',
-						'timeout'     => 5,
-						'redirection' => 5,
-						'httpversion' => '1.0',
-						'blocking'    => false,
-						'headers'     => array ( 'Content-Type' => 'application/json; charset=utf-8' ),
-						'body'        => json_encode( $data ),
-						'cookies'     => array ()
-					)
-				);
 			}
 		}
 
@@ -115,14 +98,14 @@ if ( ! class_exists( 'PAFW_Admin_Notice' ) ) :
 
 			$url = "https://www.codemshop.com/wp-json/wp/v2/posts?per_page=5&filter[category_name]=" . self::$slug . "-notification&after=" . $after;
 
-			$response = wp_remote_get( $url, array (
+			$response = wp_remote_get( $url, array(
 					'timeout'     => 10,
 					'redirection' => 5,
 				)
 			);
 
 			if ( ! is_wp_error( $response ) ) {
-				$admin_notices = json_decode( $response['body'], true );
+				$admin_notices = json_decode( $response[ 'body' ], true );
 				set_transient( self::$slug . '-notices', $admin_notices, DAY_IN_SECONDS );
 
 				return $admin_notices;
@@ -134,7 +117,6 @@ if ( ! class_exists( 'PAFW_Admin_Notice' ) ) :
 
 			if ( $admin_notices === false ) {
 				$admin_notices = self::load_admin_notices();
-				self::update_usage_statictic();
 			}
 
 			return $admin_notices;

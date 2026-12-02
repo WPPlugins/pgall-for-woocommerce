@@ -21,5 +21,10 @@ if ( ! class_exists( 'PAFW_Settings_Lguplus' ) ) {
 
 			return $instance->get_setting_fields();
 		}
+		function get_advanced_setting_fields() {
+			$instance = pafw_get_settings( 'lguplus_advanced' );
+
+			return $instance->get_setting_fields();
+		}
 	}
 }

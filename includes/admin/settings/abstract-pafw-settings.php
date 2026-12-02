@@ -1,6 +1,6 @@
 <?php
 
-//소스에 URL로 직접 접근 방지
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -52,7 +52,7 @@ if ( ! class_exists( 'PAFW_Settings' ) ) {
 				$filtered_values[ str_replace( $this->id . '_', '', $key ) ] = $value;
 			}
 
-			return $filtered_values;
+			return apply_filters( 'pafw_get_payment_gateway_setting_values', $filtered_values, $this );
 		}
 		public function get_settings() {
 			if ( is_null( $this->settings ) ) {
@@ -60,7 +60,7 @@ if ( ! class_exists( 'PAFW_Settings' ) ) {
 				$setting_fields = array_merge(
 					$this->get_basic_setting_fields(),
 					is_callable( array ( $this, 'get_advanced_setting_fields' ) ) ? $this->get_advanced_setting_fields() : array (),
-					$this->get_setting_fields()
+					apply_filters( 'pafw_payment_method_setting', $this->get_setting_fields(), $this )
 				);
 
 				$settings = $this->get_setting_values( array ( 'elements' => $setting_fields ) );
@@ -101,6 +101,10 @@ if ( ! class_exists( 'PAFW_Settings' ) ) {
 
 		public function get_available_methods() {
 			return explode( ',', $this->settings['pc_pay_method'] );
+		}
+
+		public function get_id() {
+			return $this->id;
 		}
 	}
 }

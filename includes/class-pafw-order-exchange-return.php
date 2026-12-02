@@ -9,59 +9,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'PAFW_Order_Exchange_Return' ) ) {
 
 	class PAFW_Order_Exchange_Return extends WC_Order {
+		protected $data_store_name = 'order-exchange-return';
+		protected $object_type = 'pafw_ex';
+		protected $extra_data = array(
+		);
 		public $order_type = 'pafw_ex';
-		public $date;
-		public $reason;
-		protected function init( $order ) {
-			if ( is_numeric( $order ) ) {
-				$this->id   = absint( $order );
-				$this->post = get_post( $order );
-				$this->get_exchange_return( $this->id );
-			} elseif ( $order instanceof WC_Order_Refund ) {
-				$this->id   = absint( $order->id );
-				$this->post = $order->post;
-				$this->get_exchange_return( $this->id );
-			} elseif ( isset( $order->ID ) ) {
-				$this->id   = absint( $order->ID );
-				$this->post = $order;
-				$this->get_exchange_return( $this->id );
-			}
-		}
-		public function get_exchange_return( $id = 0 ) {
-			if ( ! $id ) {
-				return false;
-			}
-
-			if ( $result = get_post( $id ) ) {
-				$this->populate( $result );
-
-				return true;
-			}
-
-			return false;
-		}
-		public function populate( $result ) {
-			// Standard post data
-			$this->id            = $result->ID;
-			$this->date          = $result->post_date;
-			$this->modified_date = $result->post_modified;
-			$this->reason        = $result->post_excerpt;
-		}
-
 		public function get_type() {
+			return 'shop_order_pafw_ex';
+		}
+
+		public function get_ex_type() {
 			return apply_filters( 'pafw_exchange_return_type', $this->get_meta( '_type' ), $this );
 		}
 
+		public function set_ex_type( $type ) {
+			$this->update_meta_data( '_type', $type );
+		}
+
 		public function is_exchange() {
-			return 'exchange' == $this->get_type();
+			return 'exchange' == $this->get_ex_type();
 		}
 
 		public function is_return() {
-			return 'return' == $this->get_type();
+			return 'return' == $this->get_ex_type();
 		}
 
 		public function get_reason() {
 			return apply_filters( 'pafw_exchange_return_reason', $this->get_meta( '_reason' ), $this );
+		}
+
+		public function set_reason( $reason ) {
+			$this->update_meta_data( '_reason', $reason );
+		}
+
+		public function set_request( $request ) {
+			$this->update_meta_data( '_requests', $request );
+		}
+		public function get_post_title() {
+			// @codingStandardsIgnoreStart
+			return sprintf( __( 'Exchange or Return &ndash; %s', 'pgall-for-woocommerce' ), ( new DateTime( 'now' ) )->format( _x( 'M d, Y @ h:i A', 'Order date parsed by DateTime::format', 'pgall-for-woocommerce' ) ) );
+			// @codingStandardsIgnoreEnd
 		}
 	}
 

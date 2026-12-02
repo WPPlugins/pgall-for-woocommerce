@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.DateTime.RestrictedFunctions.date_date, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -34,6 +36,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 		}
 		?>
     </div>
+
+    <?php if( ! is_user_logged_in() &&  'yes' == pafw_get( $params, 'create_account', 'no' ) ) : ?>
+        <input type="hidden" id="createaccount" name="createaccount" value="1"/>
+    <?php endif; ?>
 
 	<?php do_action( 'woocommerce_after_checkout_billing_form', $checkout ); ?>
 

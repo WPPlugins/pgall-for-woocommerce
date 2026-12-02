@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.DateTime.RestrictedFunctions.date_date, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 
 $payment_methods = explode( ',', $params['payment_method'] );
 
@@ -16,18 +18,19 @@ $payment_methods = explode( ',', $params['payment_method'] );
 			$gateway = new $class_name();
 
 			ob_start();
-			wc_get_template( 'checkout/pafw/payment-method.php', array ( 'gateway' => $gateway, 'uid' => $params['uid'] ), '', PAFW()->template_path() );
+			wc_get_template( 'checkout/pafw/payment-method.php', array( 'gateway' => $gateway, 'uid' => $params['uid'] ), '', PAFW()->template_path() );
 			$gateway_tags .= ob_get_clean();
 
 			ob_start();
-			wc_get_template( 'checkout/pafw/payment-field.php', array ( 'gateway' => $gateway ), '', PAFW()->template_path() );
+			wc_get_template( 'checkout/pafw/payment-field.php', array( 'gateway' => $gateway ), '', PAFW()->template_path() );
 			$gateway_field_tags .= ob_get_clean();
 		}
 	}
 
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo $gateway_tags;
 	?>
 </div>
 <div class="pafw-instant-payment-fields-wrapper" style="<?php echo 'yes' != $params['show_payment_field'] ? 'display: none;' : ''; ?>">
-	<?php echo $gateway_field_tags; ?>
+	<?php echo $gateway_field_tags; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 </div>

@@ -10,7 +10,7 @@ if ( ! class_exists( 'PAFW_Tax' ) ) {
 		protected static $refund_order = null;
 
 		public static function init() {
-			add_filter( 'woocommerce_create_refund', array ( __CLASS__, 'maybe_set_refund_order' ), 10, 2 );
+			add_filter( 'woocommerce_create_refund', array( __CLASS__, 'maybe_set_refund_order' ), 10, 2 );
 		}
 		public static function maybe_set_refund_order( $refund, $args ) {
 			if ( $args['refund_payment'] ) {
@@ -26,8 +26,8 @@ if ( ! class_exists( 'PAFW_Tax' ) ) {
 
 			return null;
 		}
-		protected static function get_vat_rate() {
-			return apply_filters( 'pafw_get_vat_rate', array (
+		public static function get_vat_rate() {
+			return apply_filters( 'pafw_get_vat_rate', array(
 				'rate'     => 10.0,
 				'label'    => __( '부가세', 'pgall-for-woocommerce' ),
 				'shipping' => 'yes',
@@ -36,7 +36,7 @@ if ( ! class_exists( 'PAFW_Tax' ) ) {
 		}
 		public static function calculate_tax( $amount ) {
 			if ( $amount > 0 ) {
-				$taxes = WC_Tax::calc_inclusive_tax( $amount, array ( self::get_vat_rate() ) );
+				$taxes = WC_Tax::calc_inclusive_tax( $amount, array( self::get_vat_rate() ) );
 
 				return wc_round_tax_total( array_sum( $taxes ) );
 			}
@@ -79,9 +79,9 @@ if ( ! class_exists( 'PAFW_Tax' ) ) {
 				} else if ( $amount > 0 ) {
 					return 0;
 				}
-				foreach ( $order->get_items( array ( 'line_item', 'shipping' ) ) as $item ) {
+				foreach ( $order->get_items( array( 'line_item', 'shipping', 'fee' ) ) as $item ) {
 					if ( $item->get_total_tax() == 0 ) {
-						$tax_free_amount += $item->get_total();
+						$tax_free_amount += floatval( $item->get_total() );
 					}
 				}
 			}

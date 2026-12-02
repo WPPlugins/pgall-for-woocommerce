@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:disable WordPress.Security.NonceVerification
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'WC_Gateway_PAFW_Kcp' ) ) {
 
 	include_once( 'class-wc-gateway-pafw.php' );
-	class WC_Gateway_PAFW_Kcp extends WC_Gateway_PAFW {
+	class WC_Gateway_PAFW_Kcp extends WC_Gateway_PAFW { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound
 		public function __construct() {
 			$this->id = 'mshop_kcp';
 
@@ -21,12 +21,20 @@ if ( ! class_exists( 'WC_Gateway_PAFW_Kcp' ) ) {
 			parent::__construct();
 		}
 		public static function get_supported_payment_methods() {
-			return array (
-				'kcp_card'        => '신용카드',
-				'kcp_bank'        => '실시간 계좌이체',
-				'kcp_vbank'       => '가상계좌',
-				'kcp_mobx'        => '휴대폰 소액결제',
-				'kcp_escrow_bank' => '에스크로',
+			return array(
+				'kcp_card'        => __( '신용카드', 'pgall-for-woocommerce' ),
+				'kcp_bank'        => __( '실시간 계좌이체', 'pgall-for-woocommerce' ),
+				'kcp_vbank'       => __( '가상계좌', 'pgall-for-woocommerce' ),
+				'kcp_mobx'        => __( '휴대폰', 'pgall-for-woocommerce' ),
+				'kcp_escrow_bank' => __( '에스크로 계좌이체', 'pgall-for-woocommerce' ),
+				'kcp_kakaopay'    => __( '카카오페이', 'pgall-for-woocommerce' ),
+				'kcp_npay'        => __( 'Npay', 'pgall-for-woocommerce' ),
+				'kcp_tosspay'     => __( '토스페이', 'pgall-for-woocommerce' ),
+				'kcp_applepay'    => __( '애플페이', 'pgall-for-woocommerce' ),
+				'kcp_samsungpay'  => __( '삼성페이', 'pgall-for-woocommerce' ),
+				'kcp_payco'       => __( 'PAYCO', 'pgall-for-woocommerce' ),
+				'kcp_ssgpay'      => __( 'SSG Pay', 'pgall-for-woocommerce' ),
+				'kcp_lpay'        => __( 'LPay', 'pgall-for-woocommerce' ),
 			);
 		}
 		public function admin_options() {
@@ -35,23 +43,24 @@ if ( ! class_exists( 'WC_Gateway_PAFW_Kcp' ) ) {
 
 			$options = get_option( 'pafw_mshop_kcp' );
 
-			$GLOBALS['hide_save_button'] = 'yes' != pafw_get( $options, 'show_save_button', 'no' );
+			$GLOBALS['hide_save_button'] = 'yes' != pafw_get( $options, 'show_save_button', 'no' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 			$settings = $this->get_settings( 'kcp', self::get_supported_payment_methods() );
 
 			$this->enqueue_script();
-			wp_localize_script( 'mshop-setting-manager', 'mshop_setting_manager', array (
+			wp_localize_script( 'mshop-setting-manager', 'mshop_setting_manager', array(
 				'element'  => 'mshop-setting-wrapper',
 				'ajaxurl'  => admin_url( 'admin-ajax.php' ),
 				'action'   => PAFW()->slug() . '-update_kcp_settings',
+				'_wpnonce' => wp_create_nonce( 'pgall-for-woocommerce' ),
 				'settings' => $settings
 			) );
 
 			?>
             <script>
-				jQuery( document ).ready( function ( $ ) {
-					$( this ).trigger( 'mshop-setting-manager', ['mshop-setting-wrapper', '200', <?php echo json_encode( $this->get_setting_values( $this->id, $settings ) ); ?>, null, null] );
-				} );
+                jQuery( document ).ready( function( $ ) {
+                    $( this ).trigger( 'mshop-setting-manager', [ 'mshop-setting-wrapper', '200', <?php echo json_encode( $this->get_setting_values( $this->id, $settings ) ); ?>, null, null ] );
+                } );
             </script>
             <div id="mshop-setting-wrapper"></div>
 			<?php

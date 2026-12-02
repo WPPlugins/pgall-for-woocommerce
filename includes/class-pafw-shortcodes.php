@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.Security.NonceVerification
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -24,6 +25,8 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 			}
 
 			add_filter( 'msaddr_field_is_enabled', array( __CLASS__, 'maybe_field_is_enabled' ), 10, 2 );
+			add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'maybe_filter_fields' ), 99, 2 );
+			add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'maybe_filter_fields' ), 99, 2 );
 		}
 
 		public static function get_default_shortcode_params( $params = array() ) {
@@ -36,12 +39,14 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 				'show_order_note'     => 'no',
 				'show_terms'          => 'yes',
 				'template'            => 'type1',
+				'create_account'      => 'no',
 
 				'personal_payment'                   => 'no',
 				'personal_payment_title_label'       => __( '정보입력', 'pgall-for-woocommerce' ),
 				'personal_payment_title_placeholder' => __( '이름 또는 내용을 입력하세요.', 'pgall-for-woocommerce' ),
 				'personal_payment_price_label'       => __( '금액', 'pgall-for-woocommerce' ),
 				'personal_payment_price_placeholder' => __( '결제할 금액을 입력하세요.', 'pgall-for-woocommerce' ),
+				'include_tax'                        => 'no',
 				'need_shipping'                      => 'no',
 				'editable_account_info'              => 'no',
 				'enable_guest_checkout'              => 'yes',
@@ -57,10 +62,20 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 				'cart_item_data'                     => '',
 				'quantity'                           => '1',
 				'order_received_url'                 => '',
+				'vendor'                             => 'landbot',
+				'object'                             => 'myLandbot'
 			), $params );
 		}
 
 		public static function instant_payment( $attrs, $content = null ) {
+			if ( ( function_exists( 'wp_is_json_request' ) && wp_is_json_request() ) || ( function_exists( 'wp_is_jsonp_request' ) && wp_is_jsonp_request() ) ) {
+				return '';
+			}
+
+			if ( ! empty( $_REQUEST['elementor-preview'] ) ) {
+				return '';
+			}
+
 			define( 'PAFW_SIMPLE_PAYMENT', true );
 
 			$params = self::get_default_shortcode_params( array(
@@ -96,6 +111,14 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 
 
 		public static function personal_payment( $attrs, $content = null ) {
+			if ( ( function_exists( 'wp_is_json_request' ) && wp_is_json_request() ) || ( function_exists( 'wp_is_jsonp_request' ) && wp_is_jsonp_request() ) ) {
+				return '';
+			}
+
+			if ( ! empty( $_REQUEST['elementor-preview'] ) ) {
+				return '';
+			}
+
 			define( 'PAFW_SIMPLE_PAYMENT', true );
 
 			$params = self::get_default_shortcode_params( array(
@@ -135,6 +158,14 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 			return ob_get_clean();
 		}
 		public static function simple_payment( $attrs, $content = null ) {
+			if ( ( function_exists( 'wp_is_json_request' ) && wp_is_json_request() ) || ( function_exists( 'wp_is_jsonp_request' ) && wp_is_jsonp_request() ) ) {
+				return '';
+			}
+
+			if ( ! empty( $_REQUEST['elementor-preview'] ) ) {
+				return '';
+			}
+
 			define( 'PAFW_SIMPLE_PAYMENT', true );
 
 			$params = self::get_default_shortcode_params(
@@ -168,7 +199,6 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 
 			return ob_get_clean();
 		}
-
 		public static function maybe_field_is_enabled( $enabled, $field ) {
 			static $address_fields = array(
 				'mshop_billing_address',
@@ -190,6 +220,26 @@ if ( ! class_exists( 'PAFW_Shortcodes' ) ) :
 			}
 
 			return $enabled;
+		}
+		public static function maybe_filter_fields( $address, $country ) {
+			if ( defined( 'PAFW_SIMPLE_PAYMENT' ) && 'no' == pafw_get( $_POST, 'need_shipping' ) ) {
+				static $filter_fields = array(
+					'billing_postcode',
+					'billing_address_1',
+					'billing_address_2',
+					'billing_state',
+					'billing_city',
+					'shipping_postcode',
+					'shipping_address_1',
+					'shipping_address_2',
+					'shipping_state',
+					'shipping_city',
+				);
+
+				$address = array_diff_key( $address, array_flip( $filter_fields ) );
+			}
+
+			return $address;
 		}
 	}
 
